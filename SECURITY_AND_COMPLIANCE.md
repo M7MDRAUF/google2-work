@@ -1,0 +1,11 @@
+# Security, Privacy, and Compliance (`P16`)
+
+## Threat Model & Implemented Controls
+1. **SSRF & Unsafe Redirects (`src/core/security.ts`, `src/server/adapters/httpClient.ts`):** Outbound URLs are validated to require `https:` (except `127.0.0.1`/`localhost` when `allowLocalTestHttp` is explicitly set in isolated `mode='test'`). Loopback, private RFC1918, link-local, and cloud metadata IPs (`169.254.169.254`) are blocked on both initial requests and `Location` redirect hops.
+2. **SQL Injection (`src/server/db/*`, `server.ts`, `pipeline.ts`):** 100% parameterized prepared statements via `node:sqlite`. Zero raw string interpolation in SQL queries.
+3. **HTML / Markdown Injection (`src/core/security.ts`, `src/server/services/notifier.ts`):** All untrusted job titles, company names, locations, and URLs are escaped via `escapeHtml()` before rendering HTML payloads; React JSX safe text bindings prevent DOM XSS.
+4. **Oversized & Malformed Payloads (`src/core/types.ts`, `src/server/adapters/atsAdapters.ts`):** Adapter payloads are validated with Zod (`RawJobListingSchema`), string fields are bounded (`boundField`), and invalid entries are quarantined without halting independent sources.
+5. **Credential & Secret Boundaries:** Secrets (`NOTIFICATION_WEBHOOK_URL`, `ADMIN_TRIGGER_TOKEN`) live exclusively in server `process.env`, are documented without values in `.env.example`, and are never exposed to client bundles (`VITE_*` unused for secrets) or printed to logs (`redactSensitiveString()`).
+6. **Duplicate Storms & Scheduler Replay:** `jobs(source_id, external_job_id)` and `jobs(canonical_url)` unique constraints, `notification_deliveries(idempotency_key)` unique constraint, and `scheduler_leases` atomic lease table prevent duplicate runs and duplicate alerts.
+7. **Source Compliance & Anti-Evasion:** `disabled_compliance` sources (Meta Careers, Tesla, BrassRing) and `manual_registry_only` portals are not auto-crawled; no CAPTCHA bypass, stealth rotation, or credential circumvention exists.
+8. **Data Retention Policy:** `job_observations` stores hash & run references (`raw_snapshot_reference`) rather than unbounded raw HTML blobs; operator can purge old observations/events older than 90 days cleanly while preserving deduplication keys in `jobs`.

@@ -1,0 +1,7 @@
+dist
+node_modules
+data
+.playwright-cli
+public
+bun.lock
+*.md

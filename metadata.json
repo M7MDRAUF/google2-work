@@ -1,0 +1,6 @@
+{
+  "name": "Seattle Corridor Job Discovery",
+  "description": "Scheduled early-career software engineering job discovery and deduplicated alert system covering Seattle and Sound Transit Link 1 and Link 2 corridors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
